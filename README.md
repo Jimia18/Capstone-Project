@@ -34,8 +34,8 @@ Bias in the data (mostly English, foreign-origin spam, small local sample)
 
 ## 7. How to run
 bash
-git clone [repo link]
-cd [repo name]
+git clone https://github.com/Jimia18/Capstone-Project.git <br>
+cd https://github.com/Jimia18/Capstone-Project.git <br>
 pip install -r requirements.txt
 streamlit run app/app.py
 
