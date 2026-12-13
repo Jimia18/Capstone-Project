@@ -105,8 +105,9 @@ The app downloads the trained model from the Hugging Face Hub, so no model files
 
 ## 9. Member contributions
 
-- **Namukwaya Vanessa:** dataset download and loading, conversion to a DataFrame, column review, label and missing-value checks. [add anything else]
-- **Kideni Jimia:** data cleaning and duplicate handling, train/validation/test split, exploratory data analysis, model evaluation and testing. [add anything else, such as the app, upload, README and video]
+- **Namukwaya Vanessa:** dataset download and loading, conversion to a DataFrame, column review, label and missing-value checks.
+- **Kideni Jimia:** data cleaning and duplicate handling, train/validation/test split, exploratory data analysis, model evaluation and testing.
+- **Both:** worked on the application, GitHub repo ,huggingface model and the presentation video
 
 ## 10. Sources and acknowledgements
 
