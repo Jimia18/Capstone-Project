@@ -8,7 +8,7 @@ from huggingface_hub import hf_hub_download
 REPO_ID = "jimiakiden/Scam-message-detector"
 FILENAME = "smishing_model.joblib"
 MIN_CHARS, MAX_CHARS = 10, 500
-MIN_KNOWN_TERMS = 2   # fewer recognised words than this = not enough to decide
+MIN_KNOWN_TERMS = 3   # fewer recognised words than this = not enough to decide
 
 st.set_page_config(page_title="Scam SMS Checker", page_icon="📱", layout="centered")
 
@@ -72,11 +72,11 @@ if st.button("Check message", type="primary", use_container_width=True):
                     "Be careful with any link or request for money or a PIN.")
             st.stop()
 
-        if prob >= 0.65:
+        if prob >= 0.80:
             st.error(f"⚠️ **Likely a scam** ({prob:.0%} sure)")
             st.write("Do not click any link, call any number, or share your PIN, "
                      "password or card details.")
-        elif prob <= 0.35:
+        elif prob <= 0.30:
             st.success(f"✅ **Looks legitimate** ({1 - prob:.0%} sure)")
             st.write("Even so, if the message asks for money or a PIN, "
                      "contact your bank or provider using a number you already trust.")
