@@ -1,0 +1,6 @@
+streamlit
+huggingface_hub
+joblib
+numpy
+scikit-learn
+scipy
