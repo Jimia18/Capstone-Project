@@ -1,39 +1,39 @@
-Africa SMS Shield – SMS and Mobile Money Scam Detector
+# Africa SMS Shield – SMS and Mobile Money Scam Detector
 
 An AI-powered SMS scam detection system that uses Natural Language Processing (NLP) and machine learning to identify potentially fraudulent mobile money and banking messages.
 
-Project Links
+## Project Links
 
 * Live Application: https://scam-sms-cheker-capstone.streamlit.app
 * Video Presentation: [Add video link here]
 * Hugging Face Model: https://huggingface.co/jimiakiden/Scam-message-detector
 * GitHub Repository: https://github.com/Jimia18/Capstone-Project
 
-Group Members:
+## Group Members:
 
 * Namukwaya Vanessa
 * Kideni Jimia
 
 ⸻
 
-1. Problem Definition
+#1. Problem Definition
 
-Who is affected?
+## Who is affected?
 
 Mobile money and SMS users in Uganda and across Africa, particularly first-time and elderly users, who receive fraudulent messages designed to steal money, PINs and personal information.
 
-Examples include:
+## Examples include:
 
 * Fake mobile money reversal requests, such as “I sent you money by mistake.”
 * Fake prize-winning notifications.
 * Fraudulent loan offers.
 * Fake account verification messages.
 
-What is the problem?
+## What is the problem?
 
 Users may trust fraudulent messages, click malicious links or share their PINs and other sensitive information, resulting in financial losses. Genuine operator notifications and promotions can also look similar to scam messages, making it difficult for users to distinguish between them.
 
-Proposed solution
+## Proposed solution
 
 We developed an AI-powered application that allows users to paste an SMS message and receive a classification indicating whether the message is likely to be a scam, likely legitimate or whether there is not enough information to make a decision.
 
@@ -41,14 +41,14 @@ The application also provides a confidence score, highlights influential words a
 
 ⸻
 
-2. Dataset and Data Preparation
+# 2. Dataset and Data Preparation
 
 Item	Details
 Dataset	Africa-Smishing
 Source	Hugging Face Dataset
 Original records	10,000
 Dataset type	Synthetic SMS messages
-Licence	[Add licence from dataset page]
+Licence :mit
 Self-collected messages	19 real SMS messages (15 genuine and 4 scam)
 Training and evaluation	Self-collected messages were not used because the scam examples were insufficient.
 Cleaning	Missing-value checks, duplicate investigation and text cleaning
@@ -73,7 +73,7 @@ One genuine MTN promotion was used for application testing, and the application 
 
 ⸻
 
-3. Exploratory Data Analysis (EDA)
+# 3. Exploratory Data Analysis (EDA)
 
 The following insights were observed during exploratory data analysis:
 
@@ -114,7 +114,7 @@ The 8,453 unique messages reduced to 5,299 distinct patterns after masking numbe
 
 ⸻
 
-4. Methods and Model Development
+# 4. Methods and Model Development
 
 Feature extraction
 
@@ -157,7 +157,7 @@ The trained model is published on the Hugging Face Hub.
 
 ⸻
 
-5. Results and Model Evaluation
+## 5. Results and Model Evaluation
 
 Test-set performance
 
@@ -218,7 +218,7 @@ The more complex neural network models did not outperform Logistic Regression on
 
 ⸻
 
-6. Responsible Use and Ethical Considerations
+# 6. Responsible Use and Ethical Considerations
 
 Potential risks
 
@@ -248,7 +248,7 @@ Users should independently verify suspicious messages through official service-p
 
 ⸻
 
-7. How to Run the Application Locally
+# 7. How to Run the Application Locally
 
 Requirements
 
@@ -256,9 +256,9 @@ Requirements
 * Git.
 * Internet connection.
 
-Installation
+# Installation
 
-Clone the repository:
+## Clone the repository:
 
 git clone https://github.com/Jimia18/Capstone-Project.git
 
@@ -270,7 +270,7 @@ Install dependencies:
 
 pip install -r requirements.txt
 
-Run the Streamlit application:
+## Run the Streamlit application:
 
 streamlit run app.py
 
@@ -286,9 +286,9 @@ The project notebook contains the data preparation, EDA, modelling, evaluation a
 
 ⸻
 
-8. Limitations and Future Improvements
+# 8. Limitations and Future Improvements
 
-Limitations
+## Limitations
 
 1. The training dataset is synthetic and template-based.
 2. The 100% test scores do not guarantee real-world performance.
@@ -297,7 +297,7 @@ Limitations
 5. Loan-related scam messages remain challenging.
 6. The application analyses SMS text only; it does not verify sender identities or investigate the actual destination of links.
 
-Future improvements
+## Future improvements
 
 * Collect a larger, consented and anonymised dataset of real local SMS messages.
 * Include more genuine mobile money and banking promotions.
@@ -309,7 +309,7 @@ Future improvements
 
 ⸻
 
-9. Group Member Contributions
+# 9. Group Member Contributions
 
 Namukwaya Vanessa
 
@@ -322,7 +322,6 @@ Namukwaya Vanessa
 
 Kideni Jimia
 
-* Cleaned and prepared SMS messages.
 * Handled duplicate messages.
 * Prepared training, validation and testing datasets.
 * Conducted model development and training.
@@ -336,7 +335,7 @@ Both members contributed to the application development, GitHub repository, Hugg
 
 ⸻
 
-10. Sources and Acknowledgements
+## 10. Sources and Acknowledgements
 
 Dataset
 
