@@ -1,117 +1,371 @@
-# SMS and Mobile Money Scam Detector
+Africa SMS Shield – SMS and Mobile Money Scam Detector
 
-### Live app : https://scam-sms-cheker-capstone.streamlit.app
-### Video presentation: [add video link here]
-### Model on Hugging Face: https://huggingface.co/jimiakiden/Scam-message-detector
-### Group members: Namukwaya Vanessa, Kideni Jimia
+An AI-powered SMS scam detection system that uses Natural Language Processing (NLP) and machine learning to identify potentially fraudulent mobile money and banking messages.
 
-## 1. Problem definition
+Project Links
 
-**Who is affected:** mobile money and SMS users in Uganda and across Africa, especially first-time and elderly users, who receive fake reversal requests ("I sent you money by mistake"), "you have won" prize messages, loan offers and account-verification texts that steal PINs and money.
+* Live Application: https://scam-sms-cheker-capstone.streamlit.app
+* Video Presentation: [Add video link here]
+* Hugging Face Model: https://huggingface.co/jimiakiden/Scam-message-detector
+* GitHub Repository: https://github.com/Jimia18/Capstone-Project
 
-**What goes wrong:** a user trusts the message, clicks a link or shares a PIN, and loses money. Genuine operator messages and promotions look similar, so people cannot easily tell the difference.
+Group Members:
 
-**How this app helps:** the user pastes a message and the app says whether it looks like a scam, looks legitimate, or that it cannot decide, with a confidence score, the words that influenced the result, and plain advice (for example, never share your PIN).
+* Namukwaya Vanessa
+* Kideni Jimia
 
-## 2. Data
+⸻
 
-| Item | Details |
-|---|---|
-| Public dataset | Africa-Smishing, `electricsheepafrica/africa-smishing` on Hugging Face. 10,000 records, all marked synthetic. Licence: [add licence from the dataset page] |
-| Self-collected data | The group collected 19 real SMS from its own phones (15 genuine, 4 scam). Only 4 scam examples were available, so they were **not** used for training or evaluation, and the file is not published. One real MTN promotion was used to test the app, which declined to decide on it |
-| Cleaning | Columns, labels and missing values checked; 1,547 exact duplicates removed (8,453 unique messages); digits masked to find 5,299 distinct message patterns |
-| Split | 70 / 15 / 15 into train (5,774), validation (1,277) and test (1,402). Messages that differ only in digits are grouped so no template appears in two sets. Random seed 42 |
+1. Problem Definition
 
-## 3. Exploratory data analysis
+Who is affected?
 
-- **Class distribution:** about 48% legitimate and 52% scam after removing duplicates, so the classes are roughly balanced.
-- **Message length:** scam messages are longer. The median is about 82 characters for scams against about 68 for legitimate messages, and scams reach 129 characters. Word counts differ much less.
-- **Most common phrases:** scam messages are dominated by link and action phrases (`update account`, `bit ly`, `tinyurl com`, `click verify`, `send pin`). Legitimate messages are transactional (`new balance`, `rewards earned`, `payment reminder`, `successful ref`).
-- **Template repetition:** 8,453 unique messages reduce to 5,299 patterns once numbers are masked, which shows the dataset is built from repeated templates.
+Mobile money and SMS users in Uganda and across Africa, particularly first-time and elderly users, who receive fraudulent messages designed to steal money, PINs and personal information.
 
-## 4. Methods
+Examples include:
 
-- **Features:** TF-IDF on single words and word pairs, with English stop words and digits removed. The vectoriser is fitted on training data only.
-- **Baseline:** TF-IDF with Logistic Regression.
-- **Stronger and alternative models:** Multinomial Naive Bayes, Linear SVM, a neural network on TF-IDF vectors, and a neural network with learned word embeddings.
-- **Evaluation:** accuracy, precision, recall and F1 with a confusion matrix on the test set, plus a leave-one-scam-type-out test that measures recall on scam types the model never saw in training.
-- **Final model:** Logistic Regression, hosted on the Hugging Face Hub (link above). It was chosen for the best generalisation to unseen scam types, simplicity and readable word weights.
+* Fake mobile money reversal requests, such as “I sent you money by mistake.”
+* Fake prize-winning notifications.
+* Fraudulent loan offers.
+* Fake account verification messages.
 
-## 5. Results
+What is the problem?
 
-**Test set (1,402 messages):** all five models score 1.00 on accuracy, precision, recall and F1, so the test set cannot separate them. This reflects how easily the synthetic classes separate, so treat it as an upper bound.
+Users may trust fraudulent messages, click malicious links or share their PINs and other sensitive information, resulting in financial losses. Genuine operator notifications and promotions can also look similar to scam messages, making it difficult for users to distinguish between them.
 
-| Model | Precision | Recall | F1 |
-|---|---|---|---|
-| Logistic Regression (baseline, final) | 1.00 | 1.00 | 1.00 |
-| Naive Bayes | 1.00 | 1.00 | 1.00 |
-| Linear SVM | 1.00 | 1.00 | 1.00 |
-| Neural network (TF-IDF) | 1.00 | 1.00 | 1.00 |
-| Neural network (embeddings) | 1.00 | 1.00 | 1.00 |
+Proposed solution
 
-**Confusion matrix (final model, test set):**
+We developed an AI-powered application that allows users to paste an SMS message and receive a classification indicating whether the message is likely to be a scam, likely legitimate or whether there is not enough information to make a decision.
 
-| | Predicted legitimate | Predicted scam |
-|---|---|---|
-| Actual legitimate | 716 | 0 |
-| Actual scam | 0 | 686 |
+The application also provides a confidence score, highlights influential words and offers basic safety recommendations.
 
-**Recall on unseen scam types** (each type held out of training in turn):
+⸻
 
-| Model | Average recall | Loan approval scams |
-|---|---|---|
-| **Logistic Regression** | **0.954** | **0.626** |
-| Linear SVM | 0.941 | 0.495 |
-| Neural network (TF-IDF) | 0.923 | 0.523 |
-| Naive Bayes | 0.922 | 0.523 |
-| Neural network (embeddings) | 0.628 | 0.047 |
+2. Dataset and Data Preparation
 
-**Error analysis**
-- The models make no errors on the test set, so the informative errors appear on unseen scam types. The weakest case is **loan approval scams**. The missed messages use lender-style wording ("Instant loan! Get ... Processing fee ...", "Your loan of ... has been approved by [bank]. Accept: t.me/...") and Telegram links, and resemble genuine loan notices. The model also learned `disbursed` and `repay` as legitimate words.
-- On **real messages outside the dataset vocabulary**, the first version of the app labelled ordinary chat as a scam because the model leans slightly towards scam when it recognises almost no words (about 0.68 score). The app now says "Not enough to decide" when fewer than 3 words are recognised and only says "Likely scam" at 80% confidence or higher. A real MTN promotion ("Get up to ... CASHBACK when you buy a ... DATA bundle via the MoMoApp ...") also got "Not enough to decide".
-- Adding more complex models did not help: the neural networks were no better than logistic regression, and the embedding network was the weakest on unseen scam types.
+Item	Details
+Dataset	Africa-Smishing
+Source	Hugging Face Dataset
+Original records	10,000
+Dataset type	Synthetic SMS messages
+Licence	[Add licence from dataset page]
+Self-collected messages	19 real SMS messages (15 genuine and 4 scam)
+Training and evaluation	Self-collected messages were not used because the scam examples were insufficient.
+Cleaning	Missing-value checks, duplicate investigation and text cleaning
+Duplicate handling	1,547 repeated copies removed, leaving 8,453 unique messages
+Message patterns	5,299 distinct patterns after masking digits
+Data split	70% training, 15% validation and 15% testing
+Random seed	42
 
-## 6. Responsible use
+Data preparation approach
 
-- **False negatives (scam marked safe):** a user may click a link, lose money or share a PIN. Elderly and first-time mobile money users are at greatest risk, and may over-trust the result.
-- **False positives (genuine message marked scam):** a real bank, operator or payment message may be ignored or blocked, which could delay a genuine transaction.
-- **Bias in the data:** the data is synthetic and template-based, mostly English, with no Luganda or Swahili and no genuine Ugandan SMS. Real scammers change their wording to avoid filters.
-- **Mitigation:** the app is a warning aid and not a guarantee. It shows a confidence score, declines to decide on unfamiliar messages, and tells users never to share a PIN.
+* Inspected dataset columns and records.
+* Checked labels and missing values.
+* Investigated duplicate SMS messages.
+* Removed exact duplicate messages.
+* Masked digits to identify repeated message patterns.
+* Used only sms_text as the model input and label as the target.
+* Grouped similar message templates to reduce data leakage between training, validation and test sets.
 
-## 7. How to run
+The group also collected 19 real SMS messages from personal phones. These were not included in model training or evaluation because only four scam examples were available. The collected file is not publicly shared.
 
-```bash
+One genuine MTN promotion was used for application testing, and the application returned “Not enough to decide.”
+
+⸻
+
+3. Exploratory Data Analysis (EDA)
+
+The following insights were observed during exploratory data analysis:
+
+Class distribution
+
+After duplicate removal, approximately 48% of messages were legitimate and 52% were scams. This indicates that the dataset was relatively balanced.
+
+Message length
+
+Scam messages were generally longer than legitimate messages.
+
+* Median scam message length: approximately 82 characters.
+* Median legitimate message length: approximately 68 characters.
+* Scam messages reached approximately 129 characters.
+
+Word counts showed smaller differences between the two classes.
+
+Common phrases
+
+Scam messages frequently contained phrases such as:
+
+* update account
+* bit ly
+* tinyurl com
+* click verify
+* send pin
+
+Legitimate messages commonly contained phrases such as:
+
+* new balance
+* rewards earned
+* payment reminder
+* successful ref
+
+Template repetition
+
+The 8,453 unique messages reduced to 5,299 distinct patterns after masking numbers. This suggests that the synthetic dataset contains repeated message templates.
+
+⸻
+
+4. Methods and Model Development
+
+Feature extraction
+
+We used Term Frequency–Inverse Document Frequency (TF-IDF) to convert SMS messages into numerical features that machine learning models could process.
+
+The feature extraction process used:
+
+* Single words (unigrams).
+* Word pairs (bigrams).
+* English stop-word removal.
+* Digit removal.
+* A vectoriser fitted on training data only.
+
+Models investigated
+
+The project explored the following models:
+
+1. TF-IDF with Logistic Regression.
+2. Multinomial Naive Bayes.
+3. TF-IDF with Linear Support Vector Machine (Linear SVM).
+4. Neural network using TF-IDF features.
+5. Neural network using learned word embeddings.
+
+Evaluation approach
+
+Models were evaluated using:
+
+* Accuracy.
+* Precision.
+* Recall.
+* F1-score.
+* Confusion matrix.
+* Leave-one-scam-type-out evaluation to measure performance on scam categories not seen during training.
+
+Final model
+
+TF-IDF with Logistic Regression was selected as the final model because it achieved the strongest average recall on unseen scam types, while remaining simple, efficient and easier to interpret.
+
+The trained model is published on the Hugging Face Hub.
+
+⸻
+
+5. Results and Model Evaluation
+
+Test-set performance
+
+The test set contained 1,402 messages.
+
+All five investigated models achieved 1.00 for accuracy, precision, recall and F1-score.
+
+These results indicate that the synthetic test messages were highly separable. Therefore, the scores should be treated as an upper bound rather than evidence of real-world performance.
+
+Model	Precision	Recall	F1-score
+Logistic Regression	1.00	1.00	1.00
+Naive Bayes	1.00	1.00	1.00
+Linear SVM	1.00	1.00	1.00
+Neural Network (TF-IDF)	1.00	1.00	1.00
+Neural Network (Embeddings)	1.00	1.00	1.00
+
+Confusion Matrix – Final Model
+
+Actual / Predicted	Legitimate	Scam
+Actual legitimate	716	0
+Actual scam	0	686
+
+Recall on unseen scam types
+
+Each scam type was held out of training in turn to evaluate how well the models generalised to unfamiliar scam categories.
+
+Model	Average Recall	Loan Approval Scams
+Logistic Regression	0.954	0.626
+Linear SVM	0.941	0.495
+Neural Network (TF-IDF)	0.923	0.523
+Naive Bayes	0.922	0.523
+Neural Network (Embeddings)	0.628	0.047
+
+Logistic Regression achieved the highest average recall of 95.4% on unseen scam types and was therefore selected as the final model.
+
+Error Analysis
+
+Unseen loan approval scams
+
+Loan approval scams were the most challenging category. Some messages used lender-style wording, including instant loan offers, processing fees and loan approval notifications. These messages sometimes resembled genuine financial notifications.
+
+The model also learned some words, such as disbursed and repay, as indicators of legitimate messages.
+
+Messages outside the training vocabulary
+
+The initial application sometimes classified ordinary messages as scams when it recognised very few words.
+
+To address this, the application was improved to:
+
+* Return “Not enough to decide” when fewer than three words are recognised.
+* Display “Likely scam” only when the confidence score reaches at least 80%.
+
+A genuine MTN promotion was also tested and received a “Not enough to decide” result.
+
+Model complexity
+
+The more complex neural network models did not outperform Logistic Regression on the unseen scam-type evaluation. The embedding-based network performed particularly poorly.
+
+⸻
+
+6. Responsible Use and Ethical Considerations
+
+Potential risks
+
+False negatives: A scam message may be classified as legitimate, potentially causing users to lose money or disclose sensitive information.
+
+False positives: A genuine bank, mobile money or payment notification may be classified as suspicious, causing users to ignore important information.
+
+Dataset limitations and bias
+
+* The training dataset is synthetic and template-based.
+* It does not represent verified real-world Ugandan SMS messages.
+* It contains limited language diversity, particularly for Luganda and Swahili.
+* Real scammers frequently change their wording to avoid detection.
+
+Risk mitigation
+
+The application is designed as a warning and awareness tool, not a guarantee of message safety.
+
+It:
+
+* Displays a confidence score.
+* Can return “Not enough to decide” for unfamiliar messages.
+* Provides safety recommendations.
+* Reminds users never to share their mobile money PINs or OTPs.
+
+Users should independently verify suspicious messages through official service-provider channels.
+
+⸻
+
+7. How to Run the Application Locally
+
+Requirements
+
+* Python 3.10 or a compatible Python version.
+* Git.
+* Internet connection.
+
+Installation
+
+Clone the repository:
+
 git clone https://github.com/Jimia18/Capstone-Project.git
+
+Move into the project directory:
+
 cd Capstone-Project
+
+Install dependencies:
+
 pip install -r requirements.txt
+
+Run the Streamlit application:
+
 streamlit run app.py
-```
 
-The app downloads the trained model from the Hugging Face Hub, so no model files are stored in this repository. The single notebook in `notebooks/` contains data preparation, EDA, modelling, evaluation and the model upload. Open it in Google Colab and use **Run all**.
+Model hosting
 
-## 8. Limitations and possible improvements
+The trained model is hosted on the Hugging Face Hub:
 
-**Limitations**
-- Synthetic, template-based training data. The 100% test scores are an upper bound and do not predict real-world performance.
-- No real Ugandan SMS, no Luganda or Swahili, and little coverage of genuine promotions.
-- Weak on scam types that resemble legitimate offers, such as loans.
-- Text only: the sender ID and the real destination of links are not checked.
+https://huggingface.co/jimiakiden/Scam-message-detector
 
-**Future work**
-- Collect a larger set of consented, anonymised local SMS, including genuine promotions, and retrain.
-- Add Luganda and Swahili messages.
-- Fine-tune a multilingual transformer and compare it with the linear model.
-- Evaluate on real messages before any real-world use.
+The application downloads the model from Hugging Face when it runs. Model files and access tokens are not stored in the GitHub repository.
 
-## 9. Member contributions
+The project notebook contains the data preparation, EDA, modelling, evaluation and model-publishing workflow. It can be opened using Google Colab.
 
-- **Namukwaya Vanessa:** dataset download and loading, conversion to a DataFrame, column review, label and missing-value checks.
-- **Kideni Jimia:** data cleaning and duplicate handling, train/validation/test split, exploratory data analysis, model evaluation and testing.
-- **Both:** worked on the application, GitHub repo ,huggingface model and the presentation video
+⸻
 
-## 10. Sources and acknowledgements
+8. Limitations and Future Improvements
 
-- **Dataset:** Africa-Smishing, `electricsheepafrica/africa-smishing` (Hugging Face).
-- **Libraries:** scikit-learn, TensorFlow/Keras, pandas, NumPy, SciPy, Streamlit, huggingface_hub, joblib, matplotlib, seaborn.
-- **MTN Uganda public pages** were consulted to understand how MoMo promotions are described.
-- **AI assistance:** Claude (Anthropic) was used as an assistant for code structure, debugging and drafting text. The group ran all code, checked the results and can explain every part. [edit if this does not match how you used it]
+Limitations
+
+1. The training dataset is synthetic and template-based.
+2. The 100% test scores do not guarantee real-world performance.
+3. There is limited coverage of genuine Ugandan SMS messages.
+4. Luganda and Swahili messages are not adequately represented.
+5. Loan-related scam messages remain challenging.
+6. The application analyses SMS text only; it does not verify sender identities or investigate the actual destination of links.
+
+Future improvements
+
+* Collect a larger, consented and anonymised dataset of real local SMS messages.
+* Include more genuine mobile money and banking promotions.
+* Add Luganda and Swahili language support.
+* Explore multilingual transformer models.
+* Evaluate the system on independent real-world messages.
+* Improve detection of loan-related and emerging scam techniques.
+* Explore sender and URL analysis as additional safety features.
+
+⸻
+
+9. Group Member Contributions
+
+Namukwaya Vanessa
+
+* Downloaded and loaded the Africa-Smishing dataset.
+* Converted the dataset into a Pandas DataFrame.
+* Reviewed dataset columns and records.
+* Checked label distribution.
+* Investigated missing values and duplicates.
+* Documented the dataset source and initial findings.
+
+Kideni Jimia
+
+* Cleaned and prepared SMS messages.
+* Handled duplicate messages.
+* Prepared training, validation and testing datasets.
+* Conducted model development and training.
+* Evaluated and compared machine learning models.
+* Analysed model performance and errors.
+* Worked on the Streamlit application.
+
+Joint contributions
+
+Both members contributed to the application development, GitHub repository, Hugging Face model publishing, testing and final video presentation.
+
+⸻
+
+10. Sources and Acknowledgements
+
+Dataset
+
+* Africa-Smishing Dataset – Hugging Face
+
+Model
+
+* Africa SMS Shield – Hugging Face Model
+
+Technologies and libraries
+
+* Python
+* Pandas and NumPy
+* Scikit-learn
+* TensorFlow/Keras
+* SciPy
+* Streamlit
+* Hugging Face Hub
+* Joblib
+* Matplotlib and Seaborn
+
+Additional sources
+
+* MTN Uganda public pages were consulted to understand how mobile money promotions are described.
+
+AI assistance
+
+Claude (Anthropic) was used as an assistant for code structure, debugging and drafting text. The group ran the code, checked the results and can explain the project implementation.
+
+⸻
+
+Disclaimer: Africa SMS Shield is an academic project developed for educational and research purposes. It is not a financial security guarantee and should not replace official verification of suspicious messages.
