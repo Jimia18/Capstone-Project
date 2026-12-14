@@ -1,5 +1,5 @@
 
-#Africa SMS Shield – SMS and Mobile Money Scam Detector
+# Africa SMS Shield – SMS and Mobile Money Scam Detector
 
 ## An AI-powered SMS scam detection system that uses Natural Language Processing (NLP) and machine learning to identify potentially fraudulent mobile money and banking messages.
 
